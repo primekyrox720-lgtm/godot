@@ -19,7 +19,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -30,12 +32,19 @@ jobs:
           python-version: '3.11'
 
       - name: Install SCons
-        run: pip install scons
+        run: |
+          python -m pip install --upgrade pip
+          pip install scons==4.11.1 zstandard
 
       - name: Setup Emscripten
-        uses: mymindstorm/setup-emsdk@v14
+        uses: emscripten-core/setup-emsdk@v16
         with:
-          version: 3.1.64
+          version: 6.0.12
+          no-cache: true
+
+      - name: Verify Emscripten setup
+        run: |
+          emcc -v
 
       - name: Compile Godot Web Editor
         run: |
@@ -44,10 +53,26 @@ jobs:
       - name: Prepare GitHub Pages files
         run: |
           mkdir -p dist
-          unzip bin/godot.web.editor.wasm32.zip -d dist/
-          mv dist/godot.web.editor.wasm32.html dist/index.html
+          if [ -d "bin/.web_zip" ]; then
+            cp -r bin/.web_zip/* dist/
+          fi
+          for z in bin/*.zip; do
+            if [ -f "$z" ]; then
+              unzip -o -q "$z" -d dist/
+            fi
+          done
+          # Make sure index.html exists
+          if [ -f "dist/godot.editor.html" ]; then
+            cp dist/godot.editor.html dist/index.html
+          elif [ -f "dist/godot.web.editor.wasm32.html" ]; then
+            cp dist/godot.web.editor.wasm32.html dist/index.html
+          fi
+          # Fetch coi-serviceworker to provide Cross-Origin Isolation on GitHub Pages
           curl -fsSL https://raw.githubusercontent.com/gzuidhof/coi-serviceworker/master/coi-serviceworker.min.js -o dist/coi-serviceworker.js
-          sed -i 's/<head>/<head><script src="coi-serviceworker.js"><\/script>/' dist/index.html
+          if [ -f "dist/index.html" ]; then
+            sed -i 's/<head>/<head><script src="coi-serviceworker.js"><\/script>/' dist/index.html
+          fi
+          ls -la dist/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
