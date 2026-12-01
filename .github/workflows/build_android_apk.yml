@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     name: Build Godot Editor Android APK (Universal ARM32 + ARM64)
@@ -54,17 +58,9 @@ jobs:
           cd ../../..
           ls -la bin/android_editor_builds/
 
-      - name: Package Starter Project ZIP
-        run: |
-          cd examples/ai_studio_starter
-          zip -r ../../bin/android_editor_builds/godot_ai_starter.zip .
-          cd ../..
-
-      - name: Upload Universal APK and Starter Project Artifacts
+      - name: Upload Universal APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Godot-AI-Studio-Android-Universal-APK
-          path: |
-            bin/android_editor_builds/*.apk
-            bin/android_editor_builds/godot_ai_starter.zip
+          path: bin/android_editor_builds/*.apk
           retention-days: 14
