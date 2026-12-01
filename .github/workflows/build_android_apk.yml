@@ -1,0 +1,52 @@
+name: 📱 Build Android Editor APK
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Godot Editor Android APK (ARM64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install SCons
+        run: pip install scons
+
+      - name: Compile Godot Engine for Android
+        run: |
+          scons platform=android target=editor arch=arm64 dev_mode=no debug_symbols=no -j2
+
+      - name: Generate Editor APK with Gradle
+        run: |
+          cd platform/android/java
+          ./gradlew :editor:assembleAndroidDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Godot-AI-Studio-Android-APK
+          path: platform/android/java/editor/build/outputs/apk/android/debug/*.apk
+          retention-days: 14
