@@ -211,7 +211,7 @@ void LovableAIDock::_send_prompt() {
 	input_line->clear();
 
 	// Show user prompt
-	chat_log->append_text(U"[b][color=#93c5fd]Vous :[/color][/b] " + prompt + "\n\n");
+	chat_log->append_text(String(U"[b][color=#93c5fd]Vous :[/color][/b] ") + prompt + String(U"\n\n"));
 	chat_log->append_text(U"[b][color=#60a5fa]Lovable AI :[/color][/b] ");
 
 	// Store in history
@@ -251,7 +251,7 @@ void LovableAIDock::_send_prompt() {
 	if (err != OK) {
 		is_requesting = false;
 		status_label->set_text(U"Erreur envoi requête");
-		chat_log->append_text(U"[color=#f87171]Échec de l'envoi de la requête réseau (code: " + itos(err) + U")[/color]\n\n");
+		chat_log->append_text(String(U"[color=#f87171]Échec de l'envoi de la requête réseau (code: ") + itos(err) + String(U")[/color]\n\n"));
 	} else {
 		is_requesting = true;
 		status_label->set_text(U"Génération en cours...");
@@ -265,7 +265,7 @@ void LovableAIDock::_on_request_completed(int p_status, int p_code, const Packed
 	status_label->set_text(U"Prêt");
 
 	if (p_status != HTTPRequest::RESULT_SUCCESS) {
-		chat_log->append_text(U"[color=#f87171]Erreur réseau (code: " + itos(p_status) + U")[/color]\n\n");
+		chat_log->append_text(String(U"[color=#f87171]Erreur réseau (code: ") + itos(p_status) + String(U")[/color]\n\n"));
 		return;
 	}
 
@@ -275,7 +275,7 @@ void LovableAIDock::_on_request_completed(int p_status, int p_code, const Packed
 	}
 
 	if (p_code != 200) {
-		chat_log->append_text(U"[color=#f87171]Erreur API HTTP " + itos(p_code) + U" : " + body_str + U"[/color]\n\n");
+		chat_log->append_text(String(U"[color=#f87171]Erreur API HTTP ") + itos(p_code) + String(U" : ") + body_str + String(U"[/color]\n\n"));
 		return;
 	}
 
@@ -296,7 +296,7 @@ void LovableAIDock::_on_request_completed(int p_status, int p_code, const Packed
 					asst_turn["content"] = content;
 					conversation_history.push_back(asst_turn);
 
-					chat_log->append_text(content + "\n\n");
+					chat_log->append_text(content + String(U"\n\n"));
 					return;
 				}
 			}
