@@ -100,4 +100,25 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 	var raw_content: String = json_res["choices"][0]["message"]["content"]
 	
 	var clean_json := raw_content.strip_edges()
-	if clean_json.begins_with("
+	if clean_json.begins_with("```json"):
+		clean_json = clean_json.trim_prefix("```json")
+	elif clean_json.begins_with("```"):
+		clean_json = clean_json.trim_prefix("```")
+	if clean_json.ends_with("```"):
+		clean_json = clean_json.trim_suffix("```")
+	clean_json = clean_json.strip_edges()
+
+	var first_brace := clean_json.find("{")
+	var last_brace := clean_json.rfind("}")
+	if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
+		clean_json = clean_json.substr(first_brace, last_brace - first_brace + 1)
+
+	var parsed_ai = JSON.parse_string(clean_json)
+	if not (parsed_ai is Dictionary):
+		request_failed.emit("Format JSON invalide dans la réponse IA :\n" + raw_content)
+		return
+
+	var thought: String = parsed_ai.get("thought", "")
+	var actions: Array = parsed_ai.get("actions", [])
+
+	response_received.emit(thought, actions, raw_content)
