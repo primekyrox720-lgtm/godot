@@ -44,17 +44,17 @@ LovableAIDock::LovableAIDock() {
 	add_child(key_hb);
 
 	Label *key_lbl = memnew(Label);
-	key_lbl->set_text("Clé API :");
+	key_lbl->set_text(U"Clé API :");
 	key_hb->add_child(key_lbl);
 
 	api_key_input = memnew(LineEdit);
 	api_key_input->set_secret(true);
-	api_key_input->set_placeholder("Coller la clé Lovable API...");
+	api_key_input->set_placeholder(U"Coller la clé Lovable API...");
 	api_key_input->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	key_hb->add_child(api_key_input);
 
 	save_key_btn = memnew(Button);
-	save_key_btn->set_text("Sauvegarder");
+	save_key_btn->set_text(U"Sauvegarder");
 	save_key_btn->connect("pressed", callable_mp(this, &LovableAIDock::_on_save_key_pressed));
 	key_hb->add_child(save_key_btn);
 
@@ -80,11 +80,8 @@ LovableAIDock::LovableAIDock() {
 	chat_log->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	add_child(chat_log);
 
-	chat_log->append_text(U"[b][color=#60a5fa]Bienvenue dans Lovable AI Studio ![/color][/b]
-");
-	chat_log->append_text(U"Module C++ natif prêt. Posez vos questions, demandez du code GDScript ou créez des scènes.
-
-");
+	chat_log->append_text(U"[b][color=#60a5fa]Bienvenue dans Lovable AI Studio ![/color][/b]\n");
+	chat_log->append_text(U"Module C++ natif prêt. Posez vos questions, demandez du code GDScript ou créez des scènes.\n\n");
 
 	// Quick action bar
 	HBoxContainer *quick_hb = memnew(HBoxContainer);
@@ -118,7 +115,7 @@ LovableAIDock::LovableAIDock() {
 	input_hb->add_child(input_line);
 
 	send_btn = memnew(Button);
-	send_btn->set_text("Envoyer");
+	send_btn->set_text(U"Envoyer");
 	send_btn->connect("pressed", callable_mp(this, &LovableAIDock::_on_send_pressed));
 	input_hb->add_child(send_btn);
 
@@ -172,9 +169,7 @@ void LovableAIDock::_on_save_key_pressed() {
 
 void LovableAIDock::_on_clear_pressed() {
 	chat_log->clear();
-	chat_log->append_text(U"[b][color=#60a5fa]Lovable AI Studio[/color][/b] (Historique réinitialisé)
-
-");
+	chat_log->append_text(U"[b][color=#60a5fa]Lovable AI Studio[/color][/b] (Historique réinitialisé)\n\n");
 	conversation_history.clear();
 }
 
@@ -208,9 +203,7 @@ void LovableAIDock::_send_prompt() {
 
 	String api_key = _get_active_api_key();
 	if (api_key.is_empty()) {
-		chat_log->append_text(U"[color=#f87171][b]Configuration requise :[/b] Veuillez renseigner votre clé API Lovable Gateway dans le champ 'Clé API' ci-dessus pour discuter avec l'IA.[/color]
-
-");
+		chat_log->append_text(U"[color=#f87171][b]Configuration requise :[/b] Veuillez renseigner votre clé API Lovable Gateway dans le champ 'Clé API' ci-dessus pour discuter avec l'IA.[/color]\n\n");
 		status_label->set_text(U"Clé API manquante");
 		return;
 	}
@@ -218,9 +211,7 @@ void LovableAIDock::_send_prompt() {
 	input_line->clear();
 
 	// Show user prompt
-	chat_log->append_text(U"[b][color=#93c5fd]Vous :[/color][/b] " + prompt + "
-
-");
+	chat_log->append_text(U"[b][color=#93c5fd]Vous :[/color][/b] " + prompt + "\n\n");
 	chat_log->append_text(U"[b][color=#60a5fa]Lovable AI :[/color][/b] ");
 
 	// Store in history
@@ -260,9 +251,7 @@ void LovableAIDock::_send_prompt() {
 	if (err != OK) {
 		is_requesting = false;
 		status_label->set_text(U"Erreur envoi requête");
-		chat_log->append_text(U"[color=#f87171]Échec de l'envoi de la requête réseau (code: " + itos(err) + U")[/color]
-
-");
+		chat_log->append_text(U"[color=#f87171]Échec de l'envoi de la requête réseau (code: " + itos(err) + U")[/color]\n\n");
 	} else {
 		is_requesting = true;
 		status_label->set_text(U"Génération en cours...");
@@ -276,9 +265,7 @@ void LovableAIDock::_on_request_completed(int p_status, int p_code, const Packed
 	status_label->set_text(U"Prêt");
 
 	if (p_status != HTTPRequest::RESULT_SUCCESS) {
-		chat_log->append_text(U"[color=#f87171]Erreur réseau (code: " + itos(p_status) + U")[/color]
-
-");
+		chat_log->append_text(U"[color=#f87171]Erreur réseau (code: " + itos(p_status) + U")[/color]\n\n");
 		return;
 	}
 
@@ -288,9 +275,7 @@ void LovableAIDock::_on_request_completed(int p_status, int p_code, const Packed
 	}
 
 	if (p_code != 200) {
-		chat_log->append_text(U"[color=#f87171]Erreur API HTTP " + itos(p_code) + U" : " + body_str + U"[/color]
-
-");
+		chat_log->append_text(U"[color=#f87171]Erreur API HTTP " + itos(p_code) + U" : " + body_str + U"[/color]\n\n");
 		return;
 	}
 
@@ -311,18 +296,14 @@ void LovableAIDock::_on_request_completed(int p_status, int p_code, const Packed
 					asst_turn["content"] = content;
 					conversation_history.push_back(asst_turn);
 
-					chat_log->append_text(content + "
-
-");
+					chat_log->append_text(content + "\n\n");
 					return;
 				}
 			}
 		}
 	}
 
-	chat_log->append_text(U"[color=#f87171]Réponse reçue non reconnue ou vide.[/color]
-
-");
+	chat_log->append_text(U"[color=#f87171]Réponse reçue non reconnue ou vide.[/color]\n\n");
 }
 
 #endif // TOOLS_ENABLED
