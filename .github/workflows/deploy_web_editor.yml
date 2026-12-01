@@ -48,7 +48,7 @@ jobs:
 
       - name: Compile Godot Web Editor
         run: |
-          scons platform=web target=editor dev_mode=no debug_symbols=no -j2
+          scons platform=web target=editor dev_mode=no debug_symbols=no -j$(nproc)
 
       - name: Prepare GitHub Pages files
         run: |
@@ -67,10 +67,18 @@ jobs:
           elif [ -f "dist/godot.web.editor.wasm32.html" ]; then
             cp dist/godot.web.editor.wasm32.html dist/index.html
           fi
+
+          # Package the AI Studio starter project as a zip
+          cd examples/ai_studio_starter
+          zip -r ../../dist/godot_ai_starter.zip .
+          cd ../..
+
           # Fetch coi-serviceworker to provide Cross-Origin Isolation on GitHub Pages
           curl -fsSL https://raw.githubusercontent.com/gzuidhof/coi-serviceworker/master/coi-serviceworker.min.js -o dist/coi-serviceworker.js
           if [ -f "dist/index.html" ]; then
             sed -i 's/<head>/<head><script src="coi-serviceworker.js"><\/script>/' dist/index.html
+            BANNER='<div style="background:#181824;color:#f3f4f6;padding:12px 20px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3b82f6;z-index:99999;position:relative;"><div><strong style="color:#60a5fa;">🤖 Godot AI Studio</strong> — Pour afficher le panneau IA dans l'éditeur, télécharge le projet ci-contre puis clique sur <b>Importer</b> dans le gestionnaire.</div><a href="godot_ai_starter.zip" download style="background:#2563eb;color:#ffffff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block;">📦 Télécharger le projet (.zip)<\/a><\/div>'
+            sed -i "s/<body>/<body>$BANNER/" dist/index.html
           fi
           ls -la dist/
 

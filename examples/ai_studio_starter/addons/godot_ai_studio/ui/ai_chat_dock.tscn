@@ -1,0 +1,50 @@
+[gd_scene load_steps=2 format=3 uid="uid://ci6q1e7e4d8t2"]
+
+[ext_resource type="Script" path="res://addons/godot_ai_studio/ui/ai_chat_dock.gd" id="1_d0ck"]
+
+[node name="AIChatDock" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_d0ck")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ChatHistory" type="RichTextLabel" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_following = true
+
+[node name="AssetContainer" type="HFlowContainer" parent="VBox"]
+layout_mode = 2
+
+[node name="HBoxInput" type="HBoxContainer" parent="VBox"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+
+[node name="PromptInput" type="TextEdit" parent="VBox/HBoxInput"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Décrivez votre scène ou glissez des assets 3D..."
+wrap_mode = 1
+
+[node name="SendButton" type="Button" parent="VBox/HBoxInput"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "Envoyer"
+
+[node name="StatusLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 11
+text = "Prêt"

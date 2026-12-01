@@ -1,0 +1,21 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; but it can also be edited directly.
+
+config_version=5
+
+[application]
+
+config/name="Godot AI Studio Starter"
+config/description="Projet 3D de démarrage avec Godot AI Studio (Lovable AI Gateway) préactivé."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai_studio/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
