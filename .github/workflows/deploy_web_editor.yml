@@ -61,12 +61,19 @@ jobs:
               unzip -o -q "$z" -d dist/
             fi
           done
-          # Make sure index.html exists
-          if [ -f "dist/godot.editor.html" ]; then
-            cp dist/godot.editor.html dist/index.html
-          elif [ -f "dist/godot.web.editor.wasm32.html" ]; then
-            cp dist/godot.web.editor.wasm32.html dist/index.html
+          cp -f bin/*.html bin/*.js bin/*.wasm bin/*.pck bin/*.png bin/*.svg dist/ 2>/dev/null || true
+
+          # Ensure index.html exists
+          if [ ! -f "dist/index.html" ]; then
+            for h in dist/*.html; do
+              if [ -f "$h" ]; then
+                cp "$h" dist/index.html
+                break
+              fi
+            done
           fi
+
+          touch dist/.nojekyll
 
           # Fetch coi-serviceworker to provide Cross-Origin Isolation on GitHub Pages
           curl -fsSL https://raw.githubusercontent.com/gzuidhof/coi-serviceworker/master/coi-serviceworker.min.js -o dist/coi-serviceworker.js
@@ -77,7 +84,7 @@ jobs:
                   html = f.read()
               if '<head>' in html and 'coi-serviceworker.js' not in html:
                   html = html.replace('<head>', '<head><script src=\"coi-serviceworker.js\"></script>')
-              banner = '''<div style=\"background:#181824;color:#f3f4f6;padding:12px 20px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3b82f6;z-index:99999;position:relative;\"><div><strong style=\"color:#60a5fa;\">🤖 Lovable AI Studio (Natif)</strong> — Intégré nativement dans l’éditeur Godot ! Ouvrez ou créez un projet pour utiliser le panneau IA à droite.</div><span style=\"background:#2563eb;color:#ffffff;padding:6px 14px;border-radius:6px;font-weight:600;font-size:12px;\">✨ Module C++ Actif</span></div>'''
+              banner = '<div style=\"background:#181824;color:#f3f4f6;padding:12px 20px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3b82f6;z-index:99999;position:relative;\"><div><strong style=\"color:#60a5fa;\">🤖 Lovable AI Studio (Natif)</strong> — Intégré nativement dans l’éditeur Godot ! Ouvrez ou créez un projet pour utiliser le panneau IA à droite.</div><span style=\"background:#2563eb;color:#ffffff;padding:6px 14px;border-radius:6px;font-weight:600;font-size:12px;\">✨ Module C++ Actif</span></div>'
               if '<body>' in html:
                   html = html.replace('<body>', '<body>' + banner)
               with open('dist/index.html', 'w', encoding='utf-8') as f:
