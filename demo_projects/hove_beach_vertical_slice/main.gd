@@ -14,9 +14,24 @@ var move_speed := 7.0
 var mouse_captured := false
 
 func _ready() -> void:
+    _setup_controls()
     _build_world()
     _build_player()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _setup_controls() -> void:
+    var keys := {
+        "move_forward": KEY_W,
+        "move_back": KEY_S,
+        "move_left": KEY_A,
+        "move_right": KEY_D
+    }
+    for action in keys:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+        var key_event := InputEventKey.new()
+        key_event.physical_keycode = keys[action]
+        InputMap.action_add_event(action, key_event)
 
 func _build_world() -> void:
     var sun := DirectionalLight3D.new()
