@@ -1,0 +1,68 @@
+name: Build Linux Editor for ChatGPT Sandbox
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-linux-sandbox.yml"
+      - "SConstruct"
+      - "SCsub"
+      - "core/**"
+      - "drivers/**"
+      - "editor/**"
+      - "main/**"
+      - "modules/**"
+      - "platform/**"
+      - "servers/**"
+      - "thirdparty/**"
+      - "scene/**"
+      - "tests/**"
+      - "VERSION.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux x86_64 editor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install Linux build dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-bin
+
+      - name: Setup Python and SCons
+        uses: ./.github/actions/godot-deps
+
+      - name: Compile Godot editor
+        uses: ./.github/actions/godot-build
+        with:
+          platform: linuxbsd
+          target: editor
+          scons-flags: dev_mode=yes module_text_server_fb_enabled=yes
+
+      - name: Verify executable
+        run: |
+          test -x ./bin/godot.linuxbsd.editor.x86_64
+          ./bin/godot.linuxbsd.editor.x86_64 --version
+          ./bin/godot.linuxbsd.editor.x86_64 --headless --help >/dev/null
+
+      - name: Prepare binary
+        run: |
+          strip ./bin/godot.linuxbsd.editor.x86_64
+          chmod +x ./bin/godot.linuxbsd.editor.x86_64
+
+      - name: Upload Linux editor
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-linuxbsd-editor-x86_64
+          path: ./bin/godot.linuxbsd.editor.x86_64
+          if-no-files-found: error
+          retention-days: 14
